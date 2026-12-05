@@ -23,6 +23,15 @@ const books = [
   { title: "The Name of the Rose", author: "Umberto Eco", publicationYear: 1980, genre: "Historical Fiction" },
 ];
 
+function makeIsbn(sequence: number): string {
+  const body = `978000000${String(sequence).padStart(3, "0")}`;
+  const weightedSum = [...body].reduce(
+    (sum, digit, index) => sum + Number(digit) * (index % 2 === 0 ? 1 : 3),
+    0,
+  );
+  return `${body}${(10 - (weightedSum % 10)) % 10}`;
+}
+
 async function main(): Promise<void> {
   const genres = await Promise.all(
     genreNames.map((name) =>
@@ -35,7 +44,7 @@ async function main(): Promise<void> {
   );
   const genreIds = new Map(genres.map(({ name, id }) => [name, id]));
 
-  for (const book of books) {
+  for (const [index, book] of books.entries()) {
     const genreId = genreIds.get(book.genre);
     if (!genreId) {
       throw new Error(`Seed data references an unknown genre: ${book.genre}`);
@@ -46,12 +55,16 @@ async function main(): Promise<void> {
         title_author: { title: book.title, author: book.author },
       },
       update: {
+        isbn: makeIsbn(index + 1),
+        totalCopies: 3,
         publicationYear: book.publicationYear,
         genreId,
       },
       create: {
         title: book.title,
         author: book.author,
+        isbn: makeIsbn(index + 1),
+        totalCopies: 3,
         publicationYear: book.publicationYear,
         genreId,
       },
