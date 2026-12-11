@@ -1,6 +1,6 @@
-# Library Management System API
+# Library Management System
 
-The backend is a NestJS API backed by PostgreSQL and Prisma. It provides public genre and book reads, CRUD for genres, librarian-only book writes, and JWT-based account authentication.
+The project includes a patron-facing React catalogue and a NestJS API backed by PostgreSQL and Prisma. Patrons can browse, search, filter, and view book details. The API also supports genres, librarian-only book writes, and JWT-based account authentication.
 
 ## Run locally
 
@@ -24,6 +24,27 @@ The seed creates four genres and sixteen books with valid, unique ISBN-13 values
 ```sql
 UPDATE "User" SET role = 'LIBRARIAN' WHERE email = 'reader@example.com';
 ```
+
+## Run the catalogue client
+
+After starting the API, run the React client in a separate terminal:
+
+```powershell
+cd client
+npm install
+npm run dev
+```
+
+The client uses `VITE_API_URL` from `client/.env` (default: `http://localhost:3000`) to connect to the API.
+
+## Use the catalogue
+
+1. Start the API and client using the commands above.
+2. Open `http://localhost:5173` in your browser.
+3. Search by book title or author, filter by genre, or sort the list by title or author.
+4. Select a book to see its genre, publication year, ISBN, and the number of copies held by the library.
+
+The catalogue is for browsing; borrowing and account sign-in are not currently part of the patron interface.
 
 ## API
 
