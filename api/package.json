@@ -4,14 +4,15 @@
   "scripts": {
     "start": "tsx src/main.ts",
     "start:dev": "tsx watch src/main.ts",
+    "test": "jest --runInBand",
     "prisma:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev --name init",
+    "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@nestjs/config": "^4.0.4",
     "@nestjs/common": "^11.1.18",
+    "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.1.18",
     "@nestjs/jwt": "^11.0.1",
     "@nestjs/mapped-types": "^2.0.5",
@@ -28,9 +29,12 @@
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.0.0",
     "@types/passport-jwt": "^4.0.1",
+    "jest": "^30.5.2",
     "prisma": "^6.0.0",
+    "ts-jest": "^29.4.15",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }
