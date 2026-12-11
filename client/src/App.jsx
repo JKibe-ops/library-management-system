@@ -1,5 +1,9 @@
 import React from "react";
 import { Link, Route, Routes } from "react-router-dom";
+import AdminBookingsPage from "./admin/AdminBookingsPage.jsx";
+import AdminBorrowRequestsPage from "./admin/AdminBorrowRequestsPage.jsx";
+import AdminHomePage from "./admin/AdminHomePage.jsx";
+import AdminRoute from "./admin/AdminRoute.jsx";
 import BorrowRequestPage from "./pages/BorrowRequestPage.jsx";
 import BookDetail from "./pages/BookDetail.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -25,6 +29,9 @@ function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/reading-list" element={<ReadingListPage />} />
+              <Route path="/admin" element={<AdminRoute><AdminHomePage /></AdminRoute>} />
+              <Route path="/admin/borrow-requests" element={<AdminRoute><AdminBorrowRequestsPage /></AdminRoute>} />
+              <Route path="/admin/bookings" element={<AdminRoute><AdminBookingsPage /></AdminRoute>} />
               <Route
                 path="/borrow-requests"
                 element={<ProtectedRoute><BorrowRequestPage /></ProtectedRoute>}

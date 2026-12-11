@@ -12,10 +12,12 @@ enum Role {
   LIBRARIAN
 }
 
-enum BorrowRequestStatus {
+enum BorrowStatus {
   PENDING
   APPROVED
   REJECTED
+  BORROWED
+  RETURNED
 }
 
 enum LibrarySpace {
@@ -24,15 +26,20 @@ enum LibrarySpace {
   STUDY_DESK
 }
 
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  role         Role     @default(PATRON)
-  createdAt    DateTime @default(now())
-  borrowRequests BorrowRequest[]
-  spaceBookings  SpaceBooking[]
+  id               String            @id @default(cuid())
+  email            String            @unique
+  name             String
+  passwordHash     String
+  role             Role              @default(PATRON)
+  createdAt        DateTime          @default(now())
+  borrowRequests   BorrowRequest[]
+  bookings         Booking[]
   readingListItems ReadingListItem[]
 }
 
@@ -43,29 +50,32 @@ model Genre {
 }
 
 model Book {
-  id              String   @id @default(cuid())
-  title           String
-  author          String
-  isbn            String   @unique
-  totalCopies     Int
-  publicationYear Int?
-  genreId         String
-  genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  id                 String              @id @default(cuid())
+  title              String
+  author             String
+  isbn               String              @unique
+  totalCopies        Int
+  publicationYear    Int?
+  genreId            String
+  genre              Genre               @relation(fields: [genreId], references: [id], onDelete: Restrict)
   borrowRequestItems BorrowRequestItem[]
-  readingListItems ReadingListItem[]
-  createdAt       DateTime @default(now())
+  readingListItems   ReadingListItem[]
+  createdAt          DateTime            @default(now())
 
-  @@index([genreId])
   @@unique([title, author])
+  @@index([genreId])
 }
 
 model BorrowRequest {
-  id        String              @id @default(cuid())
-  userId    String
-  status    BorrowRequestStatus @default(PENDING)
-  createdAt DateTime            @default(now())
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items     BorrowRequestItem[]
+  id         String              @id @default(cuid())
+  userId     String
+  status     BorrowStatus        @default(PENDING)
+  dueDate    DateTime
+  returnedAt DateTime?
+  fineAmount Decimal             @default(0) @db.Decimal(10, 2)
+  createdAt  DateTime            @default(now())
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      BorrowRequestItem[]
 
   @@index([userId, createdAt])
 }
@@ -81,17 +91,26 @@ model BorrowRequestItem {
   @@index([bookId])
 }
 
-model SpaceBooking {
-  id         String      @id @default(cuid())
-  userId     String
-  space      LibrarySpace
-  date       DateTime    @db.Date
-  startTime  String      @db.VarChar(5)
-  endTime    String      @db.VarChar(5)
-  createdAt  DateTime    @default(now())
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+model Space {
+  id       String       @id @default(cuid())
+  code     LibrarySpace @unique
+  name     String
+  bookings Booking[]
+}
 
-  @@index([space, date])
+model Booking {
+  id        String        @id @default(cuid())
+  userId    String
+  spaceId   String
+  status    BookingStatus @default(CONFIRMED)
+  date      DateTime      @db.Date
+  startTime String        @db.VarChar(5)
+  endTime   String        @db.VarChar(5)
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, date, status])
   @@index([userId, date])
 }
 

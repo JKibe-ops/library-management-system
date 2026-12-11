@@ -1,8 +1,13 @@
-import { PrismaClient } from "@prisma/client";
+import { LibrarySpace, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 const genreNames = ["Fantasy", "Mystery", "Science Fiction", "Historical Fiction"];
+const spaces = [
+  { code: LibrarySpace.QUIET_ROOM, name: "Quiet study room" },
+  { code: LibrarySpace.GROUP_ROOM, name: "Group study room" },
+  { code: LibrarySpace.STUDY_DESK, name: "Individual study desk" },
+];
 
 const books = [
   { title: "The Hobbit", author: "J. R. R. Tolkien", publicationYear: 1937, genre: "Fantasy" },
@@ -33,6 +38,16 @@ function makeIsbn(sequence: number): string {
 }
 
 async function main(): Promise<void> {
+  await Promise.all(
+    spaces.map(({ code, name }) =>
+      prisma.space.upsert({
+        where: { code },
+        update: { name },
+        create: { code, name },
+      }),
+    ),
+  );
+
   const genres = await Promise.all(
     genreNames.map((name) =>
       prisma.genre.upsert({

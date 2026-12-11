@@ -24,6 +24,7 @@ function Navbar() {
             Reading list <span className="reading-list-count" aria-label={`${count} books`}>{count}</span>
           </NavLink>
           <NavLink to="/space-booking">Book a space</NavLink>
+          {user?.role === "LIBRARIAN" && <NavLink to="/admin">Staff</NavLink>}
         </nav>
         <div className="account-nav">
           {token ? (
