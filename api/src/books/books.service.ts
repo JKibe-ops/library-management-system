@@ -84,6 +84,12 @@ export class BooksService {
     try {
       return await this.prisma.book.delete({ where: { id } });
     } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2003"
+      ) {
+        throw new ConflictException("A book with borrow request history cannot be deleted");
+      }
       this.throwForConstraintError(error);
       throw error;
     }

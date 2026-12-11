@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useReadingList } from "../context/ReadingListContext.jsx";
 
 const coverStyles = [
   "cover-sage",
@@ -12,6 +13,8 @@ const coverStyles = [
 
 function BookCard({ book }) {
   const coverStyle = coverStyles[book.title.length % coverStyles.length];
+  const { books, addBook, removeBook } = useReadingList();
+  const isSaved = books.some((savedBook) => savedBook.id === book.id);
 
   return (
     <article className="book-card">
@@ -32,6 +35,14 @@ function BookCard({ book }) {
           <span className="genre-pill">{book.genre?.name || "Uncategorized"}</span>
         </div>
       </Link>
+      <button
+        type="button"
+        className={`save-book-button${isSaved ? " is-saved" : ""}`}
+        onClick={() => (isSaved ? removeBook(book.id) : addBook(book))}
+        aria-pressed={isSaved}
+      >
+        {isSaved ? "Saved to list" : "＋ Add to list"}
+      </button>
     </article>
   );
 }
