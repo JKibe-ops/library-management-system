@@ -12,6 +12,18 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LibrarySpace {
+  QUIET_ROOM
+  GROUP_ROOM
+  STUDY_DESK
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -19,6 +31,9 @@ model User {
   passwordHash String
   role         Role     @default(PATRON)
   createdAt    DateTime @default(now())
+  borrowRequests BorrowRequest[]
+  spaceBookings  SpaceBooking[]
+  readingListItems ReadingListItem[]
 }
 
 model Genre {
@@ -36,8 +51,58 @@ model Book {
   publicationYear Int?
   genreId         String
   genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  borrowRequestItems BorrowRequestItem[]
+  readingListItems ReadingListItem[]
   createdAt       DateTime @default(now())
 
   @@index([genreId])
   @@unique([title, author])
+}
+
+model BorrowRequest {
+  id        String              @id @default(cuid())
+  userId    String
+  status    BorrowRequestStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     BorrowRequestItem[]
+
+  @@index([userId, createdAt])
+}
+
+model BorrowRequestItem {
+  id              String        @id @default(cuid())
+  borrowRequestId String
+  bookId          String
+  borrowRequest   BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  book            Book          @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@unique([borrowRequestId, bookId])
+  @@index([bookId])
+}
+
+model SpaceBooking {
+  id         String      @id @default(cuid())
+  userId     String
+  space      LibrarySpace
+  date       DateTime    @db.Date
+  startTime  String      @db.VarChar(5)
+  endTime    String      @db.VarChar(5)
+  createdAt  DateTime    @default(now())
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([space, date])
+  @@index([userId, date])
+}
+
+model ReadingListItem {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([bookId])
 }

@@ -2,9 +2,11 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchJson } from "../api.js";
+import { useReadingList } from "../context/ReadingListContext.jsx";
 
 function BookDetail() {
   const { id } = useParams();
+  const { books, addBook, removeBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,6 +62,8 @@ function BookDetail() {
     );
   }
 
+  const isSaved = books.some((savedBook) => savedBook.id === book.id);
+
   return (
     <div className="page-wrap detail-page">
       <Link className="back-link" to="/">
@@ -102,7 +106,17 @@ function BookDetail() {
               <dd>{book.totalCopies}</dd>
             </div>
           </dl>
-          <Link className="button button-dark detail-return" to="/">Explore more books <span aria-hidden="true">↗</span></Link>
+          <div className="detail-actions">
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => (isSaved ? removeBook(book.id) : addBook(book))}
+              aria-pressed={isSaved}
+            >
+              {isSaved ? "Saved to reading list" : "Add to reading list"}
+            </button>
+            <Link className="button button-dark detail-return" to="/">Explore more books <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
       </article>
     </div>

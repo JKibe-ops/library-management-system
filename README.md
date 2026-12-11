@@ -1,6 +1,16 @@
 # Library Management System
 
-The project includes a patron-facing React catalogue and a NestJS API backed by PostgreSQL and Prisma. Patrons can browse, search, filter, and view book details. The API also supports genres, librarian-only book writes, and JWT-based account authentication.
+The project is split into a patron-facing React application, a NestJS API backed by PostgreSQL and Prisma, and API request documentation. Patrons can browse the catalogue, manage a saved reading list, request books, and reserve library study spaces.
+
+## Project layout
+
+| Folder | Responsibility |
+| --- | --- |
+| `client/` | React/Vite user interface, routes, reading-list state, and patron forms |
+| `api/` | NestJS endpoints, authentication, validation, and Prisma database models |
+| `docs/` | Postman collection for exercising the HTTP API |
+
+Each folder has its own README with its local workflows and responsibilities.
 
 ## Run locally
 
@@ -37,14 +47,15 @@ npm run dev
 
 The client uses `VITE_API_URL` from `client/.env` (default: `http://localhost:3000`) to connect to the API.
 
-## Use the catalogue
+## Use the library app
 
 1. Start the API and client using the commands above.
 2. Open `http://localhost:5173` in your browser.
-3. Search by book title or author, filter by genre, or sort the list by title or author.
-4. Select a book to see its genre, publication year, ISBN, and the number of copies held by the library.
+3. Browse, search by title or author, filter by genre, and save books to your reading list.
+4. Create an account or sign in to sync your guest reading list, submit a borrow request, or reserve a library space.
+5. Select a book to see its genre, publication year, ISBN, and the number of copies held by the library.
 
-The catalogue is for browsing; borrowing and account sign-in are not currently part of the patron interface.
+The reading list is kept in this browser. Borrow requests and space bookings are stored by the API and tied to the signed-in account.
 
 ## API
 
@@ -53,6 +64,10 @@ The catalogue is for browsing; borrowing and account sign-in are not currently p
 | POST | `/auth/register` | Public |
 | POST | `/auth/login` | Public |
 | GET | `/users/profile` | Authenticated |
+| GET, PUT | `/users/me/reading-list` | Authenticated |
+| POST | `/users/me/reading-list/merge` | Authenticated |
+| POST | `/borrow-requests` | Authenticated patron |
+| POST | `/space-bookings` | Authenticated patron |
 | GET, POST | `/genres` | Public |
 | GET, PATCH, DELETE | `/genres/:id` | Public |
 | GET | `/books?genreId=&search=&page=&limit=` | Public |
@@ -60,6 +75,8 @@ The catalogue is for browsing; borrowing and account sign-in are not currently p
 | POST, PATCH, DELETE | `/books` and `/books/:id` | `LIBRARIAN` |
 
 Book listing supports case-insensitive title/author search and genre filtering. Pagination defaults to page 1 and 20 results; `limit` is capped at 100. Create/update bodies are validated, and unknown fields are rejected.
+
+Borrow requests accept a non-empty array of up to 20 book IDs and are created as pending requests. Space bookings accept a library space, date, and start/end time; overlapping bookings for the same space are rejected.
 
 Import [docs/postman_collection.json](./docs/postman_collection.json) into Postman for requests covering all API endpoints.
 
